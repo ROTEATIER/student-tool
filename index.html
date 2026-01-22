@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>學期成績計算器</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --card2:#0f1730;
+      --text:#e8ecff;
+      --muted:#aab3d6;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+      --ok:#33d69f;
+      --warn:#ffb020;
+      --bad:#ff4d6d;
+      --accent:#7c9dff;
+      --accent2:#8df0ff;
+      --focus:rgba(124,157,255,.35);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", Arial, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(124,157,255,.25), transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, rgba(141,240,255,.18), transparent 55%),
+        linear-gradient(180deg, #070a14, var(--bg));
+      color:var(--text);
+      min-height:100vh;
+      padding:28px 16px 40px;
+    }
+
+    .wrap{ max-width: 980px; margin: 0 auto; }
+
+    header{
+      display:flex; gap:14px; align-items:flex-end; justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    h1{
+      margin:0;
+      font-size: 22px;
+      letter-spacing:.5px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size: 13px;
+      margin-top:6px;
+      line-height:1.45;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+    }
+    @media (max-width: 860px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+    .card .head{
+      padding:16px 18px;
+      background: linear-gradient(180deg, rgba(124,157,255,.14), transparent 70%);
+      border-bottom:1px solid var(--border);
+    }
+    .card .head h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.4px;
+    }
+    .card .body{ padding:16px 18px 18px; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 160px;
+      gap:12px;
+      align-items:center;
+      margin:12px 0;
+    }
+    @media (max-width: 520px){
+      .row{ grid-template-columns:1fr; }
+    }
+
+    label{
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input[type="number"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(17,26,51,.55);
+      color: var(--text);
+      outline:none;
+      transition: .15s ease;
+    }
+    input[type="number"]:focus{
+      border-color: rgba(124,157,255,.65);
+      box-shadow: 0 0 0 4px var(--focus);
+    }
+
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    button{
+      border:1px solid var(--border);
+      background: rgba(124,157,255,.18);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition:.15s ease;
+      font-weight:600;
+      letter-spacing:.3px;
+    }
+    button:hover{ transform: translateY(-1px); background: rgba(124,157,255,.25); }
+    button:active{ transform: translateY(0px); }
+
+    .ghost{
+      background: rgba(255,255,255,.05);
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-size: 13px;
+      color: var(--muted);
+      margin-top:8px;
+    }
+
+    .result{
+      display:grid;
+      gap:12px;
+    }
+    .big{
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: .4px;
+      margin: 4px 0 0;
+    }
+    .hint{ color: var(--muted); font-size: 13px; line-height:1.5; }
+
+    .bar{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--border);
+      overflow:hidden;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background: linear-gradient(90deg, rgba(124,157,255,.95), rgba(141,240,255,.95));
+      transition: width .25s ease;
+    }
+
+    .msg{
+      border-radius: 16px;
+      border:1px solid var(--border);
+      padding:12px 12px;
+      background: rgba(17,26,51,.45);
+      line-height:1.5;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .msg.ok{ border-color: rgba(51,214,159,.35); background: rgba(51,214,159,.10); }
+    .msg.warn{ border-color: rgba(255,176,32,.35); background: rgba(255,176,32,.10); }
+    .msg.bad{ border-color: rgba(255,77,109,.35); background: rgba(255,77,109,.10); }
+
+    footer{
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      opacity:.9;
+    }
+
+    .mono{ font-variant-numeric: tabular-nums; font-feature-settings:"tnum" 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>學期成績計算器</h1>
+        <div class="sub">
+          權重：期初 30% / 期中 30% / 期末 40%｜先輸入前兩次，系統會馬上算出期末至少要幾分才及格。
+        </div>
+      </div>
+      <div class="pill">
+        <span>及格分數</span>
+        <input id="passLine" type="number" min="0" max="100" step="1" value="60" style="width:90px; padding:10px 10px; border-radius:999px;">
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Inputs -->
+      <section class="card">
+        <div class="head"><h2>輸入成績</h2></div>
+        <div class="body">
+          <div class="row">
+            <label for="s1">期初（30%）</label>
+            <input id="s1" type="number" min="0" max="100" step="0.1" placeholder="0～100" />
+          </div>
+          <div class="row">
+            <label for="s2">期中（30%）</label>
+            <input id="s2" type="number" min="0" max="100" step="0.1" placeholder="0～100" />
+          </div>
+          <div class="row">
+            <label for="s3">期末（40%）<span style="opacity:.7;">（可先不填）</span></label>
+            <input id="s3" type="number" min="0" max="100" step="0.1" placeholder="0～100" />
+          </div>
+
+          <div class="btns">
+            <button id="calcBtn">計算</button>
+            <button class="ghost" id="resetBtn" type="button">清空</button>
+          </div>
+
+          <footer>提示：分數可以輸入小數（例如 78.5）。</footer>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <aside class="card">
+        <div class="head"><h2>結果 & 不及格預警</h2></div>
+        <div class="body">
+          <div class="result">
+            <div>
+              <div class="hint">目前（已輸入的項目）加權總分</div>
+              <div class="big mono" id="weightedNow">—</div>
+              <div class="hint" id="weightedExplain">填入期初、期中（可選填期末）後按「計算」。</div>
+            </div>
+
+            <div>
+              <div class="hint">學期總分（期末有填才會出現）</div>
+              <div class="mono" style="font-size:20px; font-weight:800;" id="finalTotal">—</div>
+              <div class="bar" aria-label="progress">
+                <div id="barFill"></div>
+              </div>
+            </div>
+
+            <div class="msg" id="needMsg">
+              先輸入期初、期中，系統會算出期末至少要拿幾分才能及格。
+            </div>
+
+            <div class="msg warn" id="riskMsg" style="display:none;"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Weights
+    const W1 = 0.30, W2 = 0.30, W3 = 0.40;
+
+    const el = (id) => document.getElementById(id);
+
+    function clampScore(x){
+      if (Number.isNaN(x)) return null;
+      if (x < 0) return 0;
+      if (x > 100) return 100;
+      return x;
+    }
+
+    function fmt(x){
+      if (x === null || x === undefined || Number.isNaN(x)) return "—";
+      return (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
+    }
+
+    function calc(){
+      const passLine = clampScore(parseFloat(el("passLine").value));
+      const s1 = clampScore(parseFloat(el("s1").value));
+      const s2 = clampScore(parseFloat(el("s2").value));
+      const s3 = clampScore(parseFloat(el("s3").value));
+
+      // Current weighted (only for filled parts)
+      let weightedNow = 0;
+      let usedW = 0;
+
+      if (s1 !== null){ weightedNow += s1 * W1; usedW += W1; }
+      if (s2 !== null){ weightedNow += s2 * W2; usedW += W2; }
+      if (s3 !== null){ weightedNow += s3 * W3; usedW += W3; }
+
+      el("weightedNow").textContent = fmt(weightedNow);
+
+      // Explain
+      const parts = [];
+      if (s1 !== null) parts.push("期初");
+      if (s2 !== null) parts.push("期中");
+      if (s3 !== null) parts.push("期末");
+
+      el("weightedExplain").textContent =
+        parts.length
+          ? `已納入：${parts.join("、")}（已用權重 ${(usedW*100).toFixed(0)}%）`
+          : "尚未輸入任何成績。";
+
+      // Final total only if all three exist
+      const hasAll = (s1 !== null && s2 !== null && s3 !== null);
+      if (hasAll){
+        const total = s1*W1 + s2*W2 + s3*W3;
+        el("finalTotal").textContent = fmt(total);
+
+        const pct = Math.max(0, Math.min(100, total));
+        el("barFill").style.width = pct + "%";
+      } else {
+        el("finalTotal").textContent = "—";
+        el("barFill").style.width = "0%";
+      }
+
+      // Need for final exam: require at least passLine
+      // Required s3 = (passLine - s1*W1 - s2*W2) / W3
+      const riskEl = el("riskMsg");
+      const needEl = el("needMsg");
+
+      // Reset risk
+      riskEl.style.display = "none";
+      riskEl.className = "msg warn";
+
+      if (passLine === null){
+        needEl.className = "msg warn";
+        needEl.textContent = "請先設定「及格分數」（例如 60）。";
+        return;
+      }
+
+      // If s1 and s2 are present, compute requirement for s3
+      if (s1 !== null && s2 !== null){
+        const base = s1*W1 + s2*W2;
+        const requiredS3 = (passLine - base) / W3;
+
+        // Max possible total if s3 = 100
+        const maxPossible = base + 100*W3;
+
+        if (requiredS3 <= 0){
+          needEl.className = "msg ok";
+          needEl.textContent = `你現在期初+期中已經足夠：期末就算拿 0 分，總分也能 ≥ ${passLine}（理論計算）。`;
+        } else if (requiredS3 > 100){
+          needEl.className = "msg bad";
+          needEl.textContent = `不及格預警：就算期末拿 100 分，最高也只有 ${fmt(maxPossible)} 分，無法達到及格線 ${passLine}。`;
+        } else {
+          needEl.className = "msg warn";
+          needEl.textContent = `你期末至少需要拿 ${fmt(requiredS3)} 分，學期總分才會 ≥ ${passLine}。`;
+        }
+
+        // Extra risk hints
+        // If currently not enough and required is high, warn stronger
+        if (requiredS3 > 80 && requiredS3 <= 100){
+          riskEl.style.display = "block";
+          riskEl.className = "msg warn";
+          riskEl.textContent = `提醒：門檻偏高（≥ ${fmt(requiredS3)}）。建議把期末當成「一定要拉分」的重點，先抓每週複習與題型清單。`;
+        } else if (requiredS3 > 100){
+          riskEl.style.display = "block";
+          riskEl.className = "msg bad";
+          riskEl.textContent = `已經出現「怎樣都救不回來」的狀況（以期初30/期中30/期末40、期末滿分100計算）。如果還有平時/作業加分或補考制度，請把它當作主要翻盤途徑。`;
+        }
+
+      } else {
+        needEl.className = "msg";
+        needEl.textContent = "先輸入期初、期中，我會算你期末至少要拿幾分才及格。";
+      }
+    }
+
+    function resetAll(){
+      el("s1").value = "";
+      el("s2").value = "";
+      el("s3").value = "";
+      el("weightedNow").textContent = "—";
+      el("finalTotal").textContent = "—";
+      el("weightedExplain").textContent = "填入期初、期中（可選填期末）後按「計算」。";
+      el("barFill").style.width = "0%";
+      el("needMsg").className = "msg";
+      el("needMsg").textContent = "先輸入期初、期中，我會算你期末至少要拿幾分才能及格。";
+      el("riskMsg").style.display = "none";
+    }
+
+    // Events
+    el("calcBtn").addEventListener("click", calc);
+    el("resetBtn").addEventListener("click", resetAll);
+
+    // Auto-calc on input (optional nice UX)
+    ["s1","s2","s3","passLine"].forEach(id=>{
+      el(id).addEventListener("input", () => {
+        // only auto-calc if something exists
+        const any = el("s1").value || el("s2").value || el("s3").value;
+        if (any) calc();
+      });
+    });
+  </script>
+</body>
+</html>
